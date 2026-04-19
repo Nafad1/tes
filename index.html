@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Waste-Cap Pro | Smart Decision Support</title>
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --secondary: #6366f1;
+      --accent: #f59e0b;
+      --danger: #ef4444;
+      --bg: #f8fafc;
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --nav-height: 70px;
+    }
+
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; padding: 0; }
+    
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body { 
+      background-color: var(--bg);
+      background-image: radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 50%), 
+                        radial-gradient(at 100% 100%, rgba(99, 102, 241, 0.05) 0px, transparent 50%);
+      color: var(--text-main); 
+      line-height: 1.6;
+      min-height: 100vh;
+      padding-top: calc(var(--nav-height) + 30px);
+      padding-bottom: 50px;
+    }
+
+    /* Navigation Bar */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5%;
+      z-index: 1000;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: var(--primary-dark);
+      text-decoration: none;
+    }
+
+    .nav-links { display: flex; gap: 25px; list-style: none; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: 0.3s;
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+    .nav-links a:hover { color: var(--primary-dark); background: #f1f5f9; }
+    .nav-links a.active { color: var(--primary-dark); background: #ecfdf5; font-weight: 700; }
+
+    .nav-actions { display: flex; align-items: center; gap: 15px; }
+
+    /* Sections & Layout */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    section { scroll-margin-top: 100px; margin-bottom: 60px; }
+    
+    .section-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .section-header h2 {
+      font-size: 2.2rem;
+      color: var(--text-main);
+      font-weight: 800;
+    }
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    .grid { display: grid; grid-template-columns: 420px 1fr; gap: 25px; }
+    @media (max-width: 1024px) { .grid { grid-template-columns: 1fr; } }
+
+    /* Cards Styling */
+    .card { 
+      background: var(--card-bg); 
+      padding: 30px; 
+      border-radius: 24px; 
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02), 0 10px 15px -3px rgba(0,0,0,0.03);
+    }
+
+    .card-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; }
+
+    /* Inputs */
+    .form-group { margin-bottom: 18px; }
+    label { font-size: 0.85rem; font-weight: 700; display: block; margin-bottom: 8px; color: var(--text-main); }
+    input { width: 100%; padding: 12px 16px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 0.95rem; transition: 0.2s; background: #fff; }
+    input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1); }
+
+    /* Buttons */
+    .btn { padding: 12px 24px; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; border: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .btn-primary { background: var(--primary-dark); color: white; width: 100%; }
+    .btn-primary:hover { background: #047857; transform: translateY(-1px); }
+    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text-muted); width: 100%; }
+    .btn-outline:hover { background: #f1f5f9; color: var(--text-main); }
+
+    /* Scenario Badges */
+    .scenario-pill { background: #f1f5f9; border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px; font-size: 0.75rem; font-weight: 700; cursor: pointer; flex: 1; text-align: center; transition: 0.2s; }
+    .scenario-pill:hover { background: white; border-color: var(--primary); color: var(--primary-dark); }
+
+    /* Result Aesthetics */
+    .result-header { text-align: center; padding: 20px 0; }
+    .status-tag { padding: 6px 14px; border-radius: 100px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 15px; display: inline-block; }
+    .val-huge { font-size: 3.5rem; font-weight: 800; color: var(--text-main); line-height: 1; margin-bottom: 10px; }
+    .val-sub { color: var(--text-muted); font-weight: 500; font-size: 1rem; }
+
+    .stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 25px; }
+    .stat-card { background: #f8fafc; padding: 15px; border-radius: 16px; border: 1px solid var(--border); }
+    .stat-card i { font-size: 1.2rem; margin-bottom: 10px; display: block; }
+    .stat-card span { font-size: 0.75rem; color: var(--text-muted); font-weight: 600; display: block; }
+    .stat-card strong { font-size: 1rem; font-weight: 700; color: var(--text-main); }
+
+    /* Table */
+    .table-wrapper { overflow-x: auto; margin-top: 20px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; padding: 15px; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; border-bottom: 1px solid var(--border); }
+    td { padding: 15px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    tr:last-child td { border-bottom: none; }
+    .tag-sm { padding: 4px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700; color: white; }
+
+    /* Edukasi Section */
+    .math-box {
+      background: #f1f5f9;
+      border-left: 4px solid var(--secondary);
+      padding: 20px;
+      border-radius: 0 12px 12px 0;
+      margin: 20px 0;
+      font-size: 1.1rem;
+      overflow-x: auto;
+    }
+    .concept-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px; }
+    .concept-card { background: white; border: 1px solid var(--border); border-radius: 16px; padding: 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.03); }
+    .concept-card h3 { color: var(--secondary); margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="#dashboard" class="nav-logo">
+    <i class="fas fa-recycle"></i> WasteCap Pro
+  </a>
+  <ul class="nav-links">
+    <li><a href="#dashboard" class="nav-item active">Simulasi Dashboard</a></li>
+    <li><a href="#riwayat" class="nav-item">Riwayat Data</a></li>
+    <li><a href="#edukasi" class="nav-item">Edukasi Kalkulus</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="btn btn-outline" style="width: auto; padding: 8px 16px; font-size: 0.8rem;">
+      <i class="fas fa-user-circle"></i> Admin
+    </button>
+  </div>
+</nav>
+
+<div class="container">
+
+  <section id="dashboard">
+    <div class="section-header">
+      <h2><i class="fas fa-chart-pie" style="color: var(--primary);"></i> Decision Support Dashboard</h2>
+      <p>Simulasi kapasitas Tempat Pembuangan Akhir (TPA) secara real-time</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="card-title"><i class="fas fa-sliders"></i> Konfigurasi Data</div>
+        
+        <div style="display: flex; gap: 8px; margin-bottom: 25px;">
+          <div class="scenario-pill" onclick="setScenario(25000, 25, 1.2, 2)">Pesimis</div>
+          <div class="scenario-pill" onclick="setScenario(25000, 15, 0.5, 5)">Moderat</div>
+          <div class="scenario-pill" onclick="setScenario(25000, 10, 0.1, 8)">Optimis</div>
+        </div>
+
+        <div class="form-group">
+          <label>Sisa Kapasitas (Ton)</label>
+          <input type="number" id="cap" value="20000" min="1">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+          <div class="form-group">
+            <label>Masuk (Ton/Hari)</label>
+            <input type="number" id="startRate" value="15" min="0">
+          </div>
+          <div class="form-group">
+            <label>Pertumbuhan</label>
+            <input type="number" id="slope" value="0.5" step="0.1" min="0">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label style="color: var(--primary-dark);">Reduksi Sampah (Ton/Hari)</label>
+          <input type="number" id="reduction" value="3" style="border-color: var(--primary);" min="0">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 30px;">
+          <label>Biaya Ops/Ton (Rp)</label>
+          <input type="number" id="cost" value="125000" min="0">
+        </div>
+
+        <button class="btn btn-primary" onclick="analyze()" style="margin-bottom: 12px;">
+          <i class="fas fa-sync-alt"></i> Kalkulasi Proyeksi
+        </button>
+        <button class="btn btn-outline" onclick="saveResult()">
+          <i class="fas fa-bookmark"></i> Simpan Skenario
+        </button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 25px;">
+        <div class="card">
+          <div class="result-header">
+            <div id="statusTag" class="status-tag" style="background: #94a3b8; color: white;">Menganalisis...</div>
+            <div class="val-huge" id="daysRes">--</div>
+            <div class="val-sub" id="yearsRes">Memuat estimasi kapasitas...</div>
+          </div>
+
+          <div class="stat-row">
+            <div class="stat-card">
+              <i class="fas fa-wallet" style="color: var(--secondary);"></i>
+              <span>Total Anggaran Dibutuhkan</span>
+              <strong id="totalCost">Rp 0</strong>
+            </div>
+            <div class="stat-card">
+              <i class="fas fa-bullseye" style="color: var(--primary);"></i>
+              <span>Efisiensi Reduksi (3R)</span>
+              <strong id="efficiency">0%</strong>
+            </div>
+          </div>
+
+          <div style="margin-top: 30px; padding: 20px; background: #fffbeb; border-radius: 16px; border-left: 5px solid #f59e0b;">
+            <div style="font-weight: 800; font-size: 0.9rem; color: #92400e; margin-bottom: 5px;">
+              <i class="fas fa-lightbulb"></i> Insight Strategis
+            </div>
+            <p id="adviceText" style="font-size: 0.85rem; color: #b45309;">Silakan masukkan data untuk melihat rekomendasi kebijakan pengelolaan sampah daerah.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="fas fa-chart-line"></i> Kurva Akumulasi Volume Sampah</div>
+          <div style="height: 280px;">
+            <canvas id="mainChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="riwayat">
+    <div class="card">
+      <div class="card-title">
+        <i class="fas fa-history"></i> Riwayat Perencanaan Skenario
+        <button onclick="clearHistory()" style="margin-left:auto; background:none; border:none; color:var(--danger); font-weight:700; font-size:0.75rem; cursor:pointer;">
+          <i class="fas fa-trash-alt"></i> Hapus Semua
+        </button>
+      </div>
+      <div class="table-wrapper">
+        <table id="historyTable">
+          <thead>
+            <tr>
+              <th>Waktu</th>
+              <th>Kapasitas (T)</th>
+              <th>Input (T/H)</th>
+              <th>Reduksi</th>
+              <th>Umur Prediksi</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="edukasi">
+    <div class="section-header">
+      <h2><i class="fas fa-square-root-variable" style="color: var(--secondary);"></i> Aplikasi Kalkulus dalam Pengelolaan TPA</h2>
+      <p>Memahami matematika di balik layar dashboard Waste-Cap Pro</p>
+    </div>
+
+    <div class="card">
+      <p>
+        Banyak yang mengira memprediksi umur TPA hanyalah masalah membagi total kapasitas dengan sampah harian. Kenyataannya, volume sampah terus berubah akibat pertumbuhan penduduk. Di sinilah <strong>Kalkulus Integral</strong> berperan.
+      </p>
+
+      <div class="concept-grid">
+        <div class="concept-card">
+          <h3><i class="fas fa-chart-area"></i> 1. Model Laju Sampah</h3>
+          <p>Laju sampah yang masuk setiap hari bukan angka tetap. Ia adalah sebuah fungsi matematika yang memiliki gradien (kemiringan). Jika kita asumsikan pertumbuhannya konstan (linier), maka fungsi laju sampah \( r(t) \) dapat ditulis sebagai:</p>
+          <div class="math-box">
+            $$r(t) = mt + c$$
+          </div>
+          <ul style="font-size: 0.9rem; padding-left: 20px; color: var(--text-muted);">
+            <li><strong>\( m \)</strong> = Laju pertumbuhan sampah per hari (Ton/Hari²)</li>
+            <li><strong>\( c \)</strong> = Sampah harian bersih (Sampah masuk dikurangi sampah yang direduksi/3R)</li>
+            <li><strong>\( t \)</strong> = Waktu dalam satuan hari</li>
+          </ul>
+        </div>
+
+        <div class="concept-card">
+          <h3><i class="fas fa-integral"></i> 2. Menggunakan Integral Tentu</h3>
+          <p>Total sampah yang menumpuk di TPA adalah <strong>Luas Area di Bawah Kurva</strong> dari fungsi laju tersebut. Untuk menghitung akumulasi volume \( V(t) \) dari hari ke-0 hingga hari ke-\( t \), kita menggunakan <strong>Integral Tentu (Definite Integral)</strong>:</p>
+          <div class="math-box">
+            $$V(t) = \int_{0}^{t} (mx + c) \, dx$$
+          </div>
+          <p>Setelah diintegralkan, persamaan matematis yang menjadi inti dari <i>source code</i> dashboard ini adalah:</p>
+          <div class="math-box" style="border-left-color: var(--primary);">
+            $$V(t) = \frac{1}{2}mt^2 + ct$$
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border);">
+        <h3 style="margin-bottom: 15px; font-size: 1.1rem;"><i class="fas fa-code"></i> Implementasi dalam Algoritma JS</h3>
+        <p style="margin-bottom: 15px; font-size: 0.95rem;">
+          Di dalam JavaScript, untuk mencari hari ke-berapa TPA penuh (\( t \)), sistem kita menggunakan metode komputasi numerik pencarian akar (Binary Search) yang membandingkan Volume Akumulasi \( V(t) \) dengan Batas Kapasitas:
+        </p>
+        <pre style="background: #1e293b; color: #e2e8f0; padding: 15px; border-radius: 12px; overflow-x: auto; font-family: monospace; font-size: 0.9rem;"><code>// Algoritma Integral dalam Kode Dashboard Kita
+let vol = 0.5 * m * (t * t) + (c * t); 
+
+if (vol >= kapasitasMaksimal) {
+    status = "TPA Penuh";
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  // --- Navigation Active State & Smooth Scrolling ---
+  const sections = document.querySelectorAll("section");
+  const navLinks = document.querySelectorAll(".nav-item");
+
+  window.addEventListener("scroll", () => {
+    let current = "";
+    sections.forEach((section) => {
+      const sectionTop = section.offsetTop;
+      const sectionHeight = section.clientHeight;
+      if (pageYOffset >= sectionTop - 150) {
+        current = section.getAttribute("id");
+      }
+    });
+
+    navLinks.forEach((link) => {
+      link.classList.remove("active");
+      if (link.getAttribute("href").includes(current)) {
+        link.classList.add("active");
+      }
+    });
+  });
+
+  // --- Analytical Core ---
+  let chart;
+  let currentResultData = null;
+
+  const formatRupiah = (number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+
+  function setScenario(cap, rate, slope, red) {
+    document.getElementById('cap').value = cap;
+    document.getElementById('startRate').value = rate;
+    document.getElementById('slope').value = slope;
+    document.getElementById('reduction').value = red;
+    analyze();
+  }
+
+  function analyze() {
+    const cap = parseFloat(document.getElementById('cap').value) || 0;
+    const startRate = parseFloat(document.getElementById('startRate').value) || 0;
+    const slope = parseFloat(document.getElementById('slope').value) || 0;
+    let reduction = parseFloat(document.getElementById('reduction').value) || 0;
+    const costPerTon = parseFloat(document.getElementById('cost').value) || 0;
+
+    // FIX 2: Validasi angka negatif di JavaScript
+    if (cap <= 0 || startRate < 0 || slope < 0 || costPerTon < 0) {
+      alert("Mohon masukkan angka positif yang valid.");
+      return;
+    }
+
+    // FIX 3: Validasi reduksi melebihi input sampah
+    if (reduction > startRate) {
+      alert("Sampah yang direduksi tidak bisa lebih besar dari sampah yang masuk. Nilai akan disesuaikan secara otomatis.");
+      reduction = startRate;
+      document.getElementById('reduction').value = reduction;
+    }
+
+    const m = slope / 365;
+    const c = startRate - reduction;
+
+    let t = 0;
+    if (c <= 0 && m <= 0) {
+      t = 99999;
+    } else {
+      let low = 0, high = 100000;
+      for(let i=0; i<60; i++) {
+        let mid = (low + high) / 2;
+        let vol = 0.5 * m * mid * mid + c * mid;
+        if (vol < cap) low = mid;
+        else high = mid;
+      }
+      t = high;
+    }
+
+    // UI Updates
+    const years = (t / 365).toFixed(1);
+    const eff = startRate > 0 ? ((reduction / startRate) * 100).toFixed(0) : 0;
+    
+    document.getElementById('efficiency').innerText = eff + "%";
+    document.getElementById('totalCost').innerText = formatRupiah(cap * costPerTon);
+    
+    const daysRes = document.getElementById('daysRes');
+    const statusTag = document.getElementById('statusTag');
+    const advice = document.getElementById('adviceText');
+
+    if (t > 20000) {
+      daysRes.innerText = "Sustain";
+      statusTag.innerText = "Aman Berkelanjutan";
+      statusTag.style.background = "#10b981";
+      advice.innerText = "Sistem berjalan ideal. Laju reduksi sampah berhasil mengimbangi volume sampah masuk. Anda membuktikan bahwa ekonomi sirkular itu mungkin!";
+    } else {
+      daysRes.innerText = Math.round(t).toLocaleString('id-ID') + " Hari";
+      document.getElementById('yearsRes').innerText = `Proyeksi habis dalam ${years} tahun berdasarkan kurva integral`;
+      
+      if (years < 2) {
+        statusTag.innerText = "Darurat (Kritis)";
+        statusTag.style.background = "#ef4444";
+        advice.innerText = "Darurat lahan! Segera implementasikan teknologi waste-to-energy atau pengadaan lahan. Area di bawah kurva sampah meningkat terlalu eksponensial.";
+      } else if (years < 5) {
+        statusTag.innerText = "Waspada";
+        statusTag.style.background = "#f59e0b";
+        advice.innerText = "Perlu peningkatan kapasitas bank sampah dan wajib edukasi pemilahan sampah di level rumah tangga untuk menekan nilai 'c' pada rumus laju.";
+      } else {
+        statusTag.innerText = "Normal";
+        statusTag.style.background = "#6366f1";
+        advice.innerText = "Kapasitas cukup memadai. Namun tetap awasi tren pertumbuhan populasi (variabel 'm') yang dapat mempercepat laju penumpukan.";
+      }
+    }
+
+    currentResultData = {
+      cap: cap, rate: startRate, red: reduction, 
+      days: t > 20000 ? "Aman" : Math.round(t), 
+      status: statusTag.innerText, color: statusTag.style.background
+    };
+
+    updateChart(t > 20000 ? 365 : t, m, c);
+  }
+
+  function updateChart(tFull, m, c) {
+    const ctx = document.getElementById('mainChart').getContext('2d');
+    const labels = [];
+    const data = [];
+    const steps = 10;
+
+    for (let i = 0; i <= steps; i++) {
+      let time = (tFull / steps) * i;
+      labels.push("Hari " + Math.round(time));
+      let vol = 0.5 * m * time * time + c * time;
+      data.push(vol.toFixed(0));
+    }
+
+    if (chart) chart.destroy();
+    chart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Volume Sampah Akumulatif (Ton)',
+          data: data,
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16, 185, 129, 0.15)',
+          fill: true,
+          tension: 0.4,
+          pointRadius: 4,
+          borderWidth: 3
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { 
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function(context) {
+                return ' ' + context.parsed.y + ' Ton (Hasil Integral)';
+              }
+            }
+          }
+        },
+        scales: { y: { beginAtZero: true }, x: { grid: { display: false } } },
+        interaction: { intersect: false, mode: 'index' }
+      }
+    });
+  }
+
+  function saveResult() {
+    if (!currentResultData) return;
+    let history = JSON.parse(localStorage.getItem('wasteHistory')) || [];
+    currentResultData.time = new Date().toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'});
+    history.unshift(currentResultData);
+    
+    // FIX 4: Batasi memori local storage maksimal 20 agar tidak berat
+    if (history.length > 20) {
+      history.pop();
+    }
+
+    localStorage.setItem('wasteHistory', JSON.stringify(history));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const history = JSON.parse(localStorage.getItem('wasteHistory')) || [];
+    const body = document.getElementById('historyBody');
+    body.innerHTML = history.map((item, i) => `
+      <tr>
+        <td style="font-size: 0.75rem; color: var(--text-muted);">${item.time}</td>
+        <td><strong>${item.cap.toLocaleString()}</strong></td>
+        <td>${item.rate}</td>
+        <td style="color: var(--primary-dark); font-weight:700;">${item.red}</td>
+        <td>${item.days}</td>
+        <td><span class="tag-sm" style="background:${item.color}">${item.status}</span></td>
+        <td><button class="btn-outline" style="padding: 4px 10px; width: auto; color: var(--danger); border-color: transparent;" onclick="deleteItem(${i})" aria-label="Hapus" title="Hapus"><i class="fas fa-trash"></i></button></td>
+      </tr>
+    `).join('') || '<tr><td colspan="7" style="text-align:center; padding: 20px;">Belum ada riwayat skenario.</td></tr>';
+  }
+
+  function deleteItem(i) {
+    let h = JSON.parse(localStorage.getItem('wasteHistory'));
+    h.splice(i, 1);
+    localStorage.setItem('wasteHistory', JSON.stringify(h));
+    renderHistory();
+  }
+
+  function clearHistory() {
+    if(confirm("Hapus semua riwayat data?")) { localStorage.removeItem('wasteHistory'); renderHistory(); }
+  }
+
+  // Init
+  window.onload = () => { analyze(); renderHistory(); };
+</script>
+</body>
+</html>
